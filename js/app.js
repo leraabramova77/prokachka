@@ -34,7 +34,7 @@ function lessonsOf(sid, skill) {
 function nextLesson(sid, skill) {
   const all = lessonsOf(sid, skill); if (!all.length) return null;
   const lv = level(sid);
-  return all.find((x) => x.unit.level >= lv && !state.done[x.lesson.id])
+  return all.find((x) => (x.unit.always || x.unit.level >= lv) && !state.done[x.lesson.id])
     || all.find((x) => !state.done[x.lesson.id])
     || all.slice().sort((a, b) => state.done[a.lesson.id].score - state.done[b.lesson.id].score)[0];
 }
@@ -93,7 +93,7 @@ function screenWelcome() {
     h('div', { class: 'big-emoji' }, '🚀'),
     h('h1', { style: 'text-align:center' }, 'Привет! Это «Прокачка»'),
     h('div', { class: 'card' },
-      h('p', {}, 'Здесь ты прокачаешь английский (по мотивам IELTS: чтение, аудирование, говорение, эссе), математику (по мотивам SAT), химию, программирование, JavaScript, HTML, искусственный интеллект, Arduino и общий кругозор.'),
+      h('p', {}, 'Здесь ты прокачаешь английский (по мотивам IELTS: чтение, аудирование, говорение, эссе), математику (по мотивам SAT), химию, программирование, JavaScript, HTML, искусственный интеллект, Arduino, логику и общий кругозор. В английском есть отдельный раздел про сокращения (I’m, don’t, e.g., ASAP).'),
       h('p', {}, '📅 Обычный день — ', h('b', {}, '1 час'), ' после школы. Каникулы — ', h('b', {}, 'минимум 2 часа английского'), ' (30 минут на каждый навык).'),
       h('p', {}, `Сначала — входной тест (${total} вопросов, ~30 минут). По нему я соберу курс под твой уровень. Если не знаешь ответ — смело жми «Не знаю», так тест точнее.`)),
     h('div', { class: 'card' },
@@ -234,10 +234,10 @@ function screenSubject(sid) {
       const ls = u.lessons.filter((l) => !skill || l.skill === skill);
       if (!ls.length) continue;
       path.append(h('div', { class: 'unit-head', style: `background:${s.color || '#7c4dff'}` },
-        `Раздел ${u.level}: ${u.title}`, h('div', { class: 'small', style: 'opacity:.85;font-weight:700' }, LEVEL_NAMES[u.level] + (u.level < level(sid) ? ' · зачтено по тесту' : ''))));
+        `Раздел ${u.level}: ${u.title}`, h('div', { class: 'small', style: 'opacity:.85;font-weight:700' }, LEVEL_NAMES[u.level] + (u.always ? ' · для всех уровней' : u.level < level(sid) ? ' · зачтено по тесту' : ''))));
       for (const l of ls) {
         const d = state.done[l.id];
-        const cls = d ? 'done' : (nx && nx.lesson.id === l.id ? 'next' : (u.level < level(sid) ? 'skipped' : ''));
+        const cls = d ? 'done' : (nx && nx.lesson.id === l.id ? 'next' : (u.level < level(sid) && !u.always ? 'skipped' : ''));
         path.append(h('a', { class: 'lesson-dot ' + cls, href: '#/lesson/' + l.id },
           h('div', { class: 'c' }, d ? (d.score >= 0.8 ? '👑' : '⭐') : (cls === 'next' ? '▶' : (l.skill ? skillIcon(l.skill) : '•'))),
           h('div', { class: 'grow' }, h('div', { style: 'font-weight:800' }, l.title),
@@ -384,7 +384,7 @@ function screenCalendar() {
     h('div', { class: 'card' }, h('h3', {}, 'Неделя в школьное время (1 час)'),
       h('div', { style: 'overflow-x:auto' }, h('table', { class: 'small' }, h('tr', {}, h('th', {}, 'День'), h('th', {}, 'Английский 20′'), h('th', {}, '20′'), h('th', {}, '20′')),
         [1, 2, 3, 4, 5, 6].map((wd) => h('tr', {}, h('td', {}, ['', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'][wd]), h('td', {}, SKILL_NAMES[ENG_ROT[wd]]), h('td', {}, 'Математика'), h('td', {}, SUBJECTS[OTHER_ROT[wd]] ? SUBJECTS[OTHER_ROT[wd]].title : OTHER_ROT[wd]))),
-        h('tr', {}, h('td', {}, 'Вс'), h('td', {}, 'Grammar'), h('td', {}, 'Ошибки 15′'), h('td', {}, 'Общее развитие 25′'))))),
+        h('tr', {}, h('td', {}, 'Вс'), h('td', {}, 'Grammar'), h('td', {}, 'Ошибки 15′'), h('td', {}, 'Логика / Общее развитие 25′ (по очереди)'))))),
     reminderCard());
 }
 function monthGrid(first) {

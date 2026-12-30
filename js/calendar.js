@@ -32,15 +32,17 @@ function planFor(s, settings = {}) {
   if (t === 'holiday') {
     const blocks = ['reading', 'listening', 'speaking', 'writing'].map((sk) => ({ subject: 'english', skill: sk, minutes: 30 }));
     if (settings.holidayExtra !== false) {
-      blocks.push({ subject: wd % 2 ? 'math' : OTHER_ROT[wd], minutes: 30, extra: true });
+      blocks.push({ subject: wd % 2 ? 'math' : (wd === 0 ? 'logic' : OTHER_ROT[wd]), minutes: 30, extra: true });
     }
     return { type: t, holiday: holidayOf(s), blocks };
   }
   if (t === 'sunday') {
+    // Воскресенья по очереди: общее развитие и логика
+    const week = Math.floor(parseYmd(s).getTime() / (7 * 864e5));
     return { type: t, blocks: [
       { subject: 'review', minutes: 15 },
       { subject: 'english', skill: 'grammar', minutes: 20 },
-      { subject: 'general', minutes: 25 },
+      { subject: week % 2 ? 'logic' : 'general', minutes: 25 },
     ] };
   }
   return { type: t, blocks: [

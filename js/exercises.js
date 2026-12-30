@@ -17,9 +17,9 @@ function h(tag, attrs = {}, ...kids) {
 }
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function norm(s) {
-  return String(s).toLowerCase().replace(/[−–—]/g, '-').replace(/ё/g, 'е').replace(/\s+/g, ' ').trim().replace(/[.!]+$/, '');
+  return String(s).toLowerCase().replace(/[’‘`]/g, "'").replace(/[−–—]/g, '-').replace(/ё/g, 'е').replace(/\s+/g, ' ').trim().replace(/[.!]+$/, '');
 }
-function normLoose(s) { return norm(s).replace(/[^\p{L}\p{N}\s']/gu, '').replace(/\s+/g, ' ').trim(); }
+function normLoose(s) { return norm(s).replace(/[’‘]/g, "'").replace(/[^\p{L}\p{N}\s']/gu, '').replace(/\s+/g, ' ').trim(); }
 function matchInput(val, answers) {
   const v = norm(val), vc = v.replace(/,/g, '.'), vs = v.replace(/\s/g, '');
   return answers.some((a) => { const n = norm(a); return n === v || n.replace(/,/g, '.') === vc || n.replace(/\s/g, '') === vs; });
